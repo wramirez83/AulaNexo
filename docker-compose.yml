@@ -1,0 +1,59 @@
+name: aula-nexo
+
+services:
+  aula-db:
+    build: ./db
+    image: aula-nexo-db:1.0.0
+    container_name: aula-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Defina POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Defina POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+    volumes:
+      - aula_nexo_datos:/var/lib/postgresql/data
+    networks:
+      - aula_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  aula-app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    image: aula-nexo-app:1.0.0
+    container_name: aula-app
+    depends_on:
+      aula-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@aula-db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
+      PORT: "8080"
+    ports:
+      - "${APP_PORT:?Defina APP_PORT en .env}:8080"
+    networks:
+      - aula_net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/api/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  aula_net:
+    driver: bridge
+
+volumes:
+  aula_nexo_datos:
