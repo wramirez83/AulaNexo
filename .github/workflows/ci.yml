@@ -1,0 +1,23 @@
+name: Integracion continua
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  imagenes:
+    name: Construir imagenes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obtener el codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar variables de ejemplo
+        run: cp .env.example .env
+
+      - name: Construir la aplicacion y la base de datos
+        run: docker compose build
