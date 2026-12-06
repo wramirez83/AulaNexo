@@ -76,7 +76,7 @@ El mismo criterio corre en tres sitios. Los tres construyen las dos imágenes y 
 | Motor | Dónde está | Qué exige |
 | --- | --- | --- |
 | Jenkins | `Jenkinsfile` y `jenkins/` | Sondea GitHub, lee las credenciales `aula-db` y `aula-jwt`, construye las dos imágenes y corre la prueba de comunicación. |
-| GitHub Actions | `.github/workflows/ci.yml` | En cada push y en cada pull request construye las dos imágenes, corre la misma prueba y, si `main` queda en verde, publica en GHCR. |
+| GitHub Actions | `.github/workflows/ci.yml` | En cada push y en cada pull request construye las dos imágenes, corre la misma prueba y, si `main` queda en verde, publica en GHCR. Un pull request dispara la misma prueba, no solo el push a `main`. |
 | CircleCI | `.circleci/config.yml` | La misma construcción y la misma prueba, en un ejecutor propio. |
 
 `.travis.yml`, `codeship-services.yml` y `codeship-steps.yml` quedan en el repositorio como la definición anterior. Travis no tiene una sesión en travis-ci.com. Codeship cerró el 31 de enero de 2026. CircleCI ocupa ese lugar.
