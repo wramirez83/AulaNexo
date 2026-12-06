@@ -67,6 +67,19 @@ curl -s http://localhost:8095/api/salud
 
 La respuesta trae `"base_de_datos": "conectada"` y el nombre `aula_lms`.
 
+## Integración continua
+
+El mismo criterio vive en cuatro sitios, y los cuatro construyen las dos imágenes de esta entrega:
+
+| Motor | Dónde está | Qué exige |
+| --- | --- | --- |
+| Jenkins | `Jenkinsfile` y `jenkins/` | Sondea GitHub, lee las credenciales `aula-db` y `aula-jwt`, construye las dos imágenes y corre la prueba de comunicación. |
+| GitHub Actions | `.github/workflows/ci.yml` | En cada push construye `aula-nexo-db` y `aula-nexo-app` y corre la misma prueba. |
+| Travis CI | `.travis.yml` | Misma secuencia sobre Docker en `ubuntu` jammy. |
+| Codeship Pro | `codeship-services.yml`, `codeship-steps.yml` | Los servicios se llaman `aula-app` y `aula-db`. El paso comprueba `/api/salud`. |
+
+La prueba es `scripts/verificar-comunicacion.sh`. Falla si `aula-app` no usa el nombre `aula-db`, si `/api/salud` no responde `conectada`, o si la lección marcada no queda escrita en PostgreSQL.
+
 ## Imágenes
 
 | Servicio | Imagen base | Papel |

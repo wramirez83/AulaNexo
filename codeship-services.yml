@@ -1,0 +1,21 @@
+# Codeship Pro. Los servicios conservan los nombres de la Entrega 1.
+aula-db:
+  build:
+    image: aula-nexo-db
+    dockerfile_path: db/Dockerfile
+    context: db
+  environment:
+    POSTGRES_DB: aula_lms
+    POSTGRES_USER: aula
+    POSTGRES_PASSWORD: ci-solo-laboratorio
+
+aula-app:
+  build:
+    image: aula-nexo-app
+    dockerfile_path: app/Dockerfile
+  depends_on:
+    - aula-db
+  environment:
+    DATABASE_URL: postgres://aula:ci-solo-laboratorio@aula-db:5432/aula_lms
+    JWT_SECRET: ci-jwt-solo-laboratorio
+    PORT: "8080"

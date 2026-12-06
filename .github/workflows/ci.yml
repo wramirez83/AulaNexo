@@ -8,16 +8,30 @@ permissions:
   contents: read
 
 jobs:
-  imagenes:
-    name: Construir imagenes
+  contenedores:
+    name: Dos imagenes y su comunicacion
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      POSTGRES_DB: aula_lms
+      POSTGRES_USER: aula
+      POSTGRES_PASSWORD: ci-solo-laboratorio
+      JWT_SECRET: ci-jwt-solo-laboratorio
+      APP_PORT: "18095"
+      DB_HOST: aula-db
+      BASE_URL: http://127.0.0.1:18095
+      IMAGE_DB: aula-nexo-db:${{ github.sha }}
+      IMAGE_APP: aula-nexo-app:${{ github.sha }}
     steps:
       - name: Obtener el codigo
         uses: actions/checkout@v4
 
-      - name: Preparar variables de ejemplo
-        run: cp .env.example .env
+      - name: Construir aula-nexo-db y aula-nexo-app
+        run: |
+          docker build -t "$IMAGE_DB" -f db/Dockerfile db
+          docker build -t "$IMAGE_APP" -f app/Dockerfile .
 
-      - name: Construir la aplicacion y la base de datos
-        run: docker compose build
+      - name: Verificar la comunicacion entre los dos contenedores
+        run: |
+          chmod +x scripts/verificar-comunicacion.sh
+          ./scripts/verificar-comunicacion.sh

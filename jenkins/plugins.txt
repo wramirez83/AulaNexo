@@ -1,0 +1,13 @@
+configuration-as-code
+git
+github
+workflow-aggregator
+credentials
+credentials-binding
+plain-credentials
+ssh-credentials
+job-dsl
+matrix-auth
+timestamper
+ws-cleanup
+pipeline-stage-view

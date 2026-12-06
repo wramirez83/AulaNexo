@@ -1,0 +1,55 @@
+jenkins:
+  systemMessage: "AulaNexo · Entrega 3. Jenkins gobierna los contenedores aula-app y aula-db. Configurado como código, sin asistente de instalación."
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "estudiante"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "aula-db"
+              username: "${POSTGRES_USER}"
+              password: "${POSTGRES_PASSWORD}"
+              description: "PostgreSQL del contenedor aula-db (Entrega 1). El pipeline la inyecta al arrancar; no queda en la imagen."
+          - string:
+              scope: GLOBAL
+              id: "aula-jwt"
+              secret: "${JWT_SECRET}"
+              description: "Secreto JWT del contenedor aula-app (Entrega 1). El pipeline lo inyecta al arrancar."
+
+security:
+  globalJobDslSecurityConfiguration:
+    useScriptSecurity: false
+
+jobs:
+  - script: >
+      pipelineJob('aulanexo') {
+        description('Construye aula-nexo-db y aula-nexo-app desde GitHub y comprueba que se hablan por el nombre aula-db.')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('https://github.com/wramirez83/AulaNexo.git') }
+                branches('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers { scm('* * * * *') }
+      }
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"

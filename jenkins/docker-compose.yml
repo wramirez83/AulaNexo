@@ -1,0 +1,28 @@
+name: aulanexo-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: jenkins-aulanexo:lts
+    container_name: jenkins-aulanexo
+    ports:
+      - "8081:8080"
+    group_add:
+      - "0"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      CASC_JENKINS_CONFIG: /var/jenkins_casc/jenkins.yaml
+      CI_SRC: /Users/wilson/Documents/Taller/aula-nexo/ci-src
+      JAVA_OPTS: >-
+        -Djenkins.install.runSetupWizard=false
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jenkins.yaml:/var/jenkins_casc/jenkins.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /Users/wilson/Documents/Taller/aula-nexo/ci-src:/Users/wilson/Documents/Taller/aula-nexo/ci-src
+
+volumes:
+  jenkins_home:
