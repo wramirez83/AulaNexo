@@ -1,0 +1,63 @@
+name: Registro de imagenes
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publicar:
+    name: Probar y publicar en GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POSTGRES_DB: aula_lms
+      POSTGRES_USER: aula
+      POSTGRES_PASSWORD: ci-solo-laboratorio
+      JWT_SECRET: ci-jwt-solo-laboratorio
+      APP_PORT: "18095"
+      DB_HOST: aula-db
+      BASE_URL: http://127.0.0.1:18095
+    steps:
+      - name: Obtener el codigo
+        uses: actions/checkout@v4
+
+      - name: Construir las dos imagenes y probar el dialogo
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          docker build -t "aula-nexo-db:$SHA" -f db/Dockerfile db
+          docker build -t "aula-nexo-app:$SHA" -f app/Dockerfile .
+          export IMAGE_DB="aula-nexo-db:$SHA"
+          export IMAGE_APP="aula-nexo-app:$SHA"
+          chmod +x scripts/verificar-comunicacion.sh
+          ./scripts/verificar-comunicacion.sh
+
+      - name: Publicar en GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: |
+          set -eu
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          db="ghcr.io/wramirez83/aula-nexo-db"
+          app="ghcr.io/wramirez83/aula-nexo-app"
+          docker tag "aula-nexo-db:$SHA" "$db:$SHA"
+          docker tag "aula-nexo-app:$SHA" "$app:$SHA"
+          docker push "$db:$SHA"
+          docker push "$app:$SHA"
+          if [ "${REF#refs/tags/v}" != "$REF" ]; then
+            ver="${REF#refs/tags/v}"
+            docker tag "$db:$SHA" "$db:$ver"
+            docker tag "$app:$SHA" "$app:$ver"
+            docker push "$db:$ver"
+            docker push "$app:$ver"
+          fi
+          echo "Publicadas $db y $app con $SHA"

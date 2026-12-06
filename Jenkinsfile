@@ -12,7 +12,7 @@ pipeline {
         IMAGE_APP = "aula-nexo-app:${BUILD_NUMBER}"
         IMAGE_DB = "aula-nexo-db:${BUILD_NUMBER}"
         APP_PORT = "18095"
-        DB_HOST = "aula-roto"
+        DB_HOST = "aula-db"
         POSTGRES_DB = "aula_lms"
     }
 

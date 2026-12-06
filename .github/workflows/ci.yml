@@ -3,7 +3,6 @@ name: Integracion continua
 on:
   push:
     branches: [main]
-    tags: ["v*.*.*"]
   pull_request:
 
 permissions:
@@ -20,7 +19,7 @@ jobs:
       POSTGRES_PASSWORD: ci-solo-laboratorio
       JWT_SECRET: ci-jwt-solo-laboratorio
       APP_PORT: "18095"
-      DB_HOST: aula-roto
+      DB_HOST: aula-db
       BASE_URL: http://127.0.0.1:18095
       IMAGE_DB: aula-nexo-db:${{ github.sha }}
       IMAGE_APP: aula-nexo-app:${{ github.sha }}
@@ -37,40 +36,3 @@ jobs:
         run: |
           chmod +x scripts/verificar-comunicacion.sh
           ./scripts/verificar-comunicacion.sh
-
-  publicar:
-    name: Publicar en GHCR
-    needs: contenedores
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Obtener el codigo
-        uses: actions/checkout@v4
-
-      - name: Entrar a GHCR y publicar las dos imagenes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ACTOR: ${{ github.actor }}
-          SHA: ${{ github.sha }}
-          REF: ${{ github.ref }}
-        run: |
-          set -eu
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
-          db="ghcr.io/wramirez83/aula-nexo-db"
-          app="ghcr.io/wramirez83/aula-nexo-app"
-          docker build -t "$db:$SHA" -f db/Dockerfile db
-          docker build -t "$app:$SHA" -f app/Dockerfile .
-          docker push "$db:$SHA"
-          docker push "$app:$SHA"
-          if [ "${REF#refs/tags/v}" != "$REF" ]; then
-            ver="${REF#refs/tags/v}"
-            docker tag "$db:$SHA" "$db:$ver"
-            docker tag "$app:$SHA" "$app:$ver"
-            docker push "$db:$ver"
-            docker push "$app:$ver"
-          fi
-          echo "Publicadas $db y $app con $SHA"

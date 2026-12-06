@@ -21,7 +21,7 @@ jobs:
             POSTGRES_PASSWORD: ci-solo-laboratorio
             JWT_SECRET: ci-jwt-solo-laboratorio
             APP_PORT: "18095"
-            DB_HOST: aula-roto
+            DB_HOST: aula-db
             BASE_URL: http://127.0.0.1:18095
             IMAGE_DB: aula-nexo-db:circleci
             IMAGE_APP: aula-nexo-app:circleci
