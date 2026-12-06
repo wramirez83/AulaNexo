@@ -13,7 +13,7 @@ env:
     - IMAGE_DB=aula-nexo-db:travis
     - IMAGE_APP=aula-nexo-app:travis
     - APP_PORT=18095
-    - DB_HOST=aula-db
+    - DB_HOST=aula-roto
     - BASE_URL=http://127.0.0.1:18095
 
 script:
