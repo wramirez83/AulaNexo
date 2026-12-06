@@ -12,7 +12,9 @@ db/Dockerfile           Imagen de PostgreSQL 16.11
 db/init.sql             Esquema y datos de laboratorio
 docker-compose.yml      Orquestación de los dos servicios
 scripts/                Prueba de comunicación entre contenedores
-.github/workflows/ci.yml  Construcción de las imágenes en cada push
+.github/workflows/ci.yml  Prueba en cada push y publicación en GHCR
+.circleci/config.yml    La misma prueba en CircleCI
+CHANGELOG.md            Versiones semánticas de las tres entregas
 ```
 
 ## Levantar los contenedores
@@ -69,14 +71,15 @@ La respuesta trae `"base_de_datos": "conectada"` y el nombre `aula_lms`.
 
 ## Integración continua
 
-El mismo criterio vive en cuatro sitios, y los cuatro construyen las dos imágenes de esta entrega:
+El mismo criterio corre en tres sitios. Los tres construyen las dos imágenes y prueban el diálogo:
 
 | Motor | Dónde está | Qué exige |
 | --- | --- | --- |
 | Jenkins | `Jenkinsfile` y `jenkins/` | Sondea GitHub, lee las credenciales `aula-db` y `aula-jwt`, construye las dos imágenes y corre la prueba de comunicación. |
-| GitHub Actions | `.github/workflows/ci.yml` | En cada push construye `aula-nexo-db` y `aula-nexo-app` y corre la misma prueba. |
-| Travis CI | `.travis.yml` | Misma secuencia sobre Docker en `ubuntu` jammy. |
-| Codeship Pro | `codeship-services.yml`, `codeship-steps.yml` | Los servicios se llaman `aula-app` y `aula-db`. El paso comprueba `/api/salud`. |
+| GitHub Actions | `.github/workflows/ci.yml` | En cada push y en cada pull request construye las dos imágenes, corre la misma prueba y, si `main` queda en verde, publica en GHCR. |
+| CircleCI | `.circleci/config.yml` | La misma construcción y la misma prueba, en un ejecutor propio. |
+
+`.travis.yml`, `codeship-services.yml` y `codeship-steps.yml` quedan en el repositorio como la definición anterior. Travis no tiene una sesión en travis-ci.com. Codeship cerró el 31 de enero de 2026. CircleCI ocupa ese lugar.
 
 La prueba es `scripts/verificar-comunicacion.sh`. Falla si `aula-app` no usa el nombre `aula-db`, si `/api/salud` no responde `conectada`, o si la lección marcada no queda escrita en PostgreSQL.
 
